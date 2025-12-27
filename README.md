@@ -78,13 +78,6 @@ Crea manualmente estas carpetas en Google Drive:
 - `facturas` (para PDFs)
 - `imagenes` (para otros archivos)
 
-Luego configura los IDs de carpeta en cada nodo Upload:
-
-**Para obtener el ID de carpeta:**
-1. Abre la carpeta en Google Drive
-2. Copia la URL: `https://drive.google.com/drive/folders/1xMLzQ-ZHT-aUst4knkvJCLgCWQuUYGy1`
-3. El ID es: `1xMLzQ-ZHT-aUst4knkvJCLgCWQuUYGy1`
-
 ### 5. Activar el workflow
 
 1. Click en el toggle "Active" (arriba a la derecha)
@@ -269,7 +262,6 @@ n8n-gmail-drive-automation/
 2. **OAuth Drive/Sheets** (3.5 min): https://youtu.be/mndPg8wGVNQ
 3. **Instalar n8n gratis** (guía): https://youtu.be/owKxpe9QcLM
 4. **Gmail + Drive Automation** (17 min): Este video (agregar URL al publicar)
-5. **Gmail + IA** (próximamente): Respuestas automáticas con Claude/ChatGPT
 
 ## 🤝 Contribuir
 
