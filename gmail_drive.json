@@ -1,0 +1,208 @@
+{
+  "name": "My workflow 3",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {
+          "dataPropertyAttachmentsPrefixName": "attachment_",
+          "downloadAttachments": true
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -176,
+        0
+      ],
+      "id": "a56c3801-ce01-4305-a683-8c5860335933",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "DLwEuCXqcIxAfYlX",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "attachment",
+        "name": "={{ $json.emailDate }}_{{ $binary.attachment.fileName }}",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1xMLzQ-ZHT-aUst4knkvJCLgCWQuUYGy1",
+          "mode": "list",
+          "cachedResultName": "facturas",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1xMLzQ-ZHT-aUst4knkvJCLgCWQuUYGy1"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        496,
+        -240
+      ],
+      "id": "d044e9ea-e0cb-4d80-a6bb-734030f1a61b",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "Q6xu2tahNf15ONvA",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Procesa TODOS los attachments del email\nconst newItems = [];\n\nfor (const item of items) {\n  const binaries = item.binary || {};\n\n  for (const [key, binaryData] of Object.entries(binaries)) {\n    if (key.startsWith('attachment_')) {\n      newItems.push({\n        json: {\n          fileName: binaryData.fileName,\n          mimeType: binaryData.mimeType,\n          emailSubject: item.json.subject,\n          emailFrom: item.json.from?.address || item.json.from,\n          emailDate: item.json.date,\n        },\n        binary: { attachment: binaryData },\n      });\n    }\n  }\n}\n\nreturn newItems;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        64,
+        -144
+      ],
+      "id": "52718061-ece8-4d09-9033-1184b3641855",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "baceb0a4-c253-438d-85d5-991a3dd2e8c0",
+              "leftValue": "={{ $json.mimeType }}",
+              "rightValue": "application/pdf",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        256,
+        -112
+      ],
+      "id": "4df26897-7e45-43fe-95e9-fb834acd592b",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "attachment",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1RoHiuPoDee90erd7iNWbS6wf0OkFg81o",
+          "mode": "list",
+          "cachedResultName": "imagenes",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1RoHiuPoDee90erd7iNWbS6wf0OkFg81o"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        464,
+        -32
+      ],
+      "id": "5ce7a155-160d-43f7-8da1-b6000bc62cad",
+      "name": "Upload file1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "Q6xu2tahNf15ONvA",
+          "name": "Google Drive account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Upload file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "685b0aa8-3c9a-439b-a404-d69991975366",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f2458bb89e18dd496fd1c5aae169975f02530afb748e397f25dce71dafb2f234"
+  },
+  "id": "Zxma64DOJOPZpE4w",
+  "tags": []
+}
